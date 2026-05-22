@@ -1,0 +1,50 @@
+# ============================================================
+# requirements.txt
+# Global News ETL Pipeline - Python Dependencies
+# ============================================================
+# Install: pip install -r requirements.txt
+# Untuk Docker: sudah otomatis di-install saat build
+# ============================================================
+
+# ----------------------------------------------------------
+# HTTP & API
+# requests: Library standar untuk HTTP requests ke NewsAPI
+# ----------------------------------------------------------
+requests==2.31.0
+
+# ----------------------------------------------------------
+# DATA PROCESSING
+# pandas: Library wajib data engineer untuk manipulasi data
+# numpy: Komputasi numerik (dependency pandas)
+# ----------------------------------------------------------
+pandas==2.1.4
+numpy==1.26.3
+
+# ----------------------------------------------------------
+# DATABASE
+# psycopg2-binary: PostgreSQL adapter untuk Python
+# sqlalchemy: ORM & database toolkit
+# ----------------------------------------------------------
+psycopg2-binary==2.9.9
+SQLAlchemy==2.0.25
+
+# ----------------------------------------------------------
+# SENTIMENT ANALYSIS
+# vaderSentiment: Rule-based sentiment untuk social media & news
+#                 Tidak perlu training data, langsung pakai!
+# textblob: Alternatif sentiment analysis (lebih simple)
+# ----------------------------------------------------------
+vaderSentiment==3.3.2
+textblob==0.17.1
+
+# ----------------------------------------------------------
+# AIRFLOW (untuk development lokal tanpa Docker)
+# Jika menggunakan Docker Compose, ini sudah ada di image
+# apache-airflow==2.8.1
+# ----------------------------------------------------------
+
+# ----------------------------------------------------------
+# UTILITIES
+# python-dotenv: Baca file .env untuk development lokal
+# ----------------------------------------------------------
+python-dotenv==1.0.0

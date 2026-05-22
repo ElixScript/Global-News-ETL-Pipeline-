@@ -1,0 +1,137 @@
+version: '3.8'
+
+# ============================================================
+# Global News ETL Pipeline - Docker Compose
+# ============================================================
+# Services:
+#   - postgres   : Database untuk menyimpan hasil ETL
+#   - redis      : Message broker untuk Airflow CeleryExecutor
+#   - airflow-init: Inisialisasi database Airflow (run sekali)
+#   - airflow-webserver: UI Airflow (localhost:8080)
+#   - airflow-scheduler: Scheduler yang menjalankan DAG
+# ============================================================
+
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.8.1
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__FERNET_KEY: ''
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth'
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
+    # Environment variables dari file .env
+    NEWS_API_KEY: ${NEWS_API_KEY}
+    POSTGRES_HOST: ${POSTGRES_HOST}
+    POSTGRES_PORT: ${POSTGRES_PORT}
+    POSTGRES_DB: ${POSTGRES_DB}
+    POSTGRES_USER: ${POSTGRES_USER}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    RAW_DATA_PATH: ${RAW_DATA_PATH}
+    PROCESSED_DATA_PATH: ${PROCESSED_DATA_PATH}
+  volumes:
+    - ./dags:/opt/airflow/dags          # DAG files
+    - ./scripts:/opt/airflow/scripts    # Python scripts
+    - ./logs:/opt/airflow/logs          # Airflow logs
+    - ./data:/opt/airflow/data          # Data folder (raw & processed)
+  user: "${AIRFLOW_UID:-50000}:0"
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+
+  # ----------------------------------------------------------
+  # PostgreSQL: Database utama untuk menyimpan news_articles
+  # Juga digunakan sebagai metadata database Airflow
+  # ----------------------------------------------------------
+  postgres:
+    image: postgres:15
+    container_name: news_etl_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-airflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-airflow}
+      POSTGRES_DB: ${POSTGRES_DB:-news_db}
+      # Buat dua database sekaligus: satu untuk Airflow, satu untuk news
+      POSTGRES_MULTIPLE_DATABASES: airflow,${POSTGRES_DB:-news_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/10_init.sql
+      - ./sql/create_tables.sql:/docker-entrypoint-initdb.d/20_create_tables.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+    restart: always
+
+  # ----------------------------------------------------------
+  # Airflow Init: Inisialisasi database & buat user admin
+  # Container ini berjalan sekali lalu selesai (exit 0)
+  # ----------------------------------------------------------
+  airflow-init:
+    <<: *airflow-common
+    container_name: news_etl_airflow_init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        mkdir -p /sources/logs /sources/dags /sources/plugins
+        chown -R "${AIRFLOW_UID}:0" /sources/{logs,dags,plugins}
+        exec /entrypoint airflow version
+    environment:
+      <<: *airflow-common-env
+      _AIRFLOW_DB_MIGRATE: 'true'
+      _AIRFLOW_WWW_USER_CREATE: 'true'
+      _AIRFLOW_WWW_USER_USERNAME: ${_AIRFLOW_WWW_USER_USERNAME:-admin}
+      _AIRFLOW_WWW_USER_PASSWORD: ${_AIRFLOW_WWW_USER_PASSWORD:-admin}
+      _PIP_ADDITIONAL_REQUIREMENTS: ''
+    user: "0:0"
+    volumes:
+      - .:/sources
+
+  # ----------------------------------------------------------
+  # Airflow Webserver: UI untuk monitoring DAG
+  # Akses di: http://localhost:8080
+  # Login: admin / admin
+  # ----------------------------------------------------------
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: news_etl_airflow_webserver
+    command: webserver
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: always
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+  # ----------------------------------------------------------
+  # Airflow Scheduler: Membaca DAG dan menjadwalkan task
+  # ----------------------------------------------------------
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: news_etl_airflow_scheduler
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: always
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:
