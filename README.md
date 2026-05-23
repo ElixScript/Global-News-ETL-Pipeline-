@@ -317,27 +317,9 @@ docker compose down -v
 
 ---
 
-## 📚 Learning Resources
-
-- [Apache Airflow Documentation](https://airflow.apache.org/docs/)
-- [NewsAPI Documentation](https://newsapi.org/docs)
-- [VADER Sentiment Analysis Paper](http://comp.social.gatech.edu/papers/icwsm14.vader.hutto.pdf)
-- [SQLAlchemy Documentation](https://docs.sqlalchemy.org)
-- [Fundamentals of Data Engineering (Book)](https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/)
-
----
-
 ## 👤 Author
 
-**Your Name**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- LinkedIn: [yourprofile](https://linkedin.com/in/yourprofile)
-
----
-
-## 📄 License
-
-This project is open source under the [MIT License](LICENSE).
+**Bagus Cipta Pratama**
 
 ---
 
