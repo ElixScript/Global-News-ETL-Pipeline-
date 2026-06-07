@@ -4,71 +4,51 @@
 
 ## 📋 Overview
 
-An automated **ETL (Extract, Transform, Load) pipeline** built with Apache Airflow that:
+Sebuah **ETL (Extract, Transform, Load) pipeline** otomatis yang dibangun menggunakan Apache Airflow untuk:
 
-1. **Extracts** news articles from [NewsAPI](https://newsapi.org) on topics: *technology, AI, cryptocurrency*
-2. **Transforms** raw data — cleaning, deduplication, type normalization
-3. **Analyzes** sentiment of each article using VADER NLP
-4. **Loads** structured results into PostgreSQL, running every hour automatically
+1. **Extract** artikel berita dari NewsAPI dengan topik: *technology, AI, cryptocurrency*
+2. **Transform** data mentah melalui proses cleaning, deduplication, dan type normalization
+3. **Analyze** sentimen setiap artikel menggunakan VADER NLP
+4. **Load** hasil yang telah terstruktur ke PostgreSQL dan berjalan otomatis setiap satu jam
 
-This project demonstrates core Data Engineering concepts including pipeline orchestration, data modeling, and building production-grade workflows.
+Project ini mendemonstrasikan konsep-konsep utama dalam Data Engineering, termasuk pipeline orchestration, data modeling, dan pembangunan workflow yang mendekati standar production.
 
 ---
 
 ## 🏗️ Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    APACHE AIRFLOW (Orchestrator)                 │
-│                                                                  │
-│  ┌───────────┐   ┌──────────────┐   ┌────────────────────────┐  │
-│  │  Extract  │──▶│  Transform   │──▶│   Sentiment Analysis   │  │
-│  │           │   │              │   │                        │  │
-│  │ NewsAPI   │   │  - Clean     │   │  VADER NLP             │  │
-│  │    ↓      │   │  - Dedupe    │   │  + positive/neutral    │  │
-│  │ raw JSON  │   │  - Nulls     │   │  + negative labels     │  │
-│  └───────────┘   └──────────────┘   └───────────┬────────────┘  │
-│                                                  │               │
-│                                    ┌─────────────▼────────────┐  │
-│                                    │         Load             │  │
-│                                    │   PostgreSQL Upsert      │  │
-│                                    │   news_articles table    │  │
-│                                    └──────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────┘
-
-Schedule: Every hour  |  Runs in Docker Compose
-```
+<img src="photo/architecture.png" width="800">
 
 ---
 
 ## 🗂️ Project Structure
 
-```
+```text
 global-news-etl-pipeline/
 │
 ├── dags/
-│   └── news_etl_dag.py         # Airflow DAG definition & task orchestration
+│   └── news_etl_dag.py         # Definisi Airflow DAG & task orchestration
 │
 ├── scripts/
-│   ├── extractor.py            # Extract: NewsAPI integration
-│   ├── transformer.py          # Transform: Data cleaning with Pandas
-│   ├── sentiment_analyzer.py   # VADER sentiment analysis
-│   └── loader.py               # Load: PostgreSQL upsert with SQLAlchemy
+│   ├── extractor.py            # Extract: Integrasi dengan NewsAPI
+│   ├── transformer.py          # Transform: Data cleaning menggunakan Pandas
+│   ├── sentiment_analyzer.py   # Analisis sentimen menggunakan VADER
+│   └── loader.py               # Load: PostgreSQL upsert menggunakan SQLAlchemy
 │
 ├── sql/
-│   ├── init.sql                # Create databases on first run
-│   ├── create_tables.sql       # DDL: news_articles & etl_run_logs tables
-│   └── queries.sql             # Useful SQL queries for data exploration
+│   ├── init.sql                # Membuat database saat pertama kali dijalankan
+│   ├── create_tables.sql       # DDL: tabel news_articles & etl_run_logs
+│   └── queries.sql             # Kumpulan query untuk eksplorasi data
 │
 ├── data/
-│   ├── raw/                    # Raw JSON files from NewsAPI (gitignored)
-│   └── processed/              # Cleaned CSV files (gitignored)
+│   ├── raw/                    # File JSON mentah dari NewsAPI (gitignored)
+│   └── processed/              # File CSV hasil pembersihan data (gitignored)
 │
-├── logs/                       # Airflow task logs (gitignored)
+├── logs/                       # Log task Airflow (gitignored)
 │
 ├── docker-compose.yml          # Full stack: Airflow + PostgreSQL
 ├── requirements.txt            # Python dependencies
-├── .env.example                # Template for environment variables
+├── .env.example                # Template environment variables
 ├── .gitignore
 └── README.md
 ```
@@ -77,16 +57,16 @@ global-news-etl-pipeline/
 
 ## ⚙️ Tech Stack
 
-| Component | Technology | Purpose |
-|-----------|-----------|---------|
-| Orchestration | Apache Airflow 2.8 | Schedule & monitor the ETL pipeline |
-| Language | Python 3.11 | All pipeline scripts |
-| Data Processing | Pandas | Data cleaning & transformation |
-| NLP | VADER Sentiment | Sentiment scoring for news text |
-| Database | PostgreSQL 15 | Store processed news articles |
-| DB Connector | SQLAlchemy + psycopg2 | Python ↔ PostgreSQL interface |
-| Containerization | Docker Compose | Run all services with one command |
-| Data Source | NewsAPI | Free news articles API |
+| Component        | Technology            | Purpose                                         |
+| ---------------- | --------------------- | ----------------------------------------------- |
+| Orchestration    | Apache Airflow 2.8    | Menjadwalkan dan memonitor ETL pipeline         |
+| Language         | Python 3.11           | Digunakan untuk seluruh script pipeline         |
+| Data Processing  | Pandas                | Data cleaning & transformation                  |
+| NLP              | VADER Sentiment       | Sentiment scoring untuk teks berita             |
+| Database         | PostgreSQL 15         | Menyimpan processed news articles               |
+| DB Connector     | SQLAlchemy + psycopg2 | Interface antara Python dan PostgreSQL          |
+| Containerization | Docker Compose        | Menjalankan seluruh service dengan satu command |
+| Data Source      | NewsAPI               | API penyedia artikel berita                     |
 
 ---
 
@@ -94,9 +74,9 @@ global-news-etl-pipeline/
 
 ### Prerequisites
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running
-- [NewsAPI Key](https://newsapi.org/register) (free tier works, takes 30 seconds to register)
-- 4GB+ RAM available for Docker
+* Docker Desktop sudah terinstal dan berjalan
+* Memiliki NewsAPI Key (free tier dapat digunakan dan proses registrasi hanya sekitar 30 detik)
+* Minimal tersedia RAM 4GB untuk Docker
 
 ### Step 1 — Clone the Repository
 
@@ -108,15 +88,16 @@ cd global-news-etl-pipeline
 ### Step 2 — Configure Environment Variables
 
 ```bash
-# Copy the example env file
+# Salin file environment contoh
 cp .env.example .env
 
-# Edit .env and add your NewsAPI key
-nano .env   # or use any text editor
+# Edit .env dan tambahkan NewsAPI key Anda
+nano .env   # atau gunakan text editor lainnya
 ```
 
-Update this line in `.env`:
-```
+Ubah baris berikut pada file `.env`:
+
+```env
 NEWS_API_KEY=your_actual_api_key_here
 ```
 
@@ -126,7 +107,7 @@ NEWS_API_KEY=your_actual_api_key_here
 echo "AIRFLOW_UID=$(id -u)" >> .env
 ```
 
-> **Windows users**: Skip this step, the default value `50000` works fine.
+> **Windows users**: Lewati langkah ini karena nilai default `50000` sudah dapat digunakan.
 
 ### Step 4 — Create Required Directories
 
@@ -140,13 +121,14 @@ mkdir -p data/raw data/processed logs
 docker compose up -d
 ```
 
-This will start:
-- `postgres` — PostgreSQL (port 5432)
-- `airflow-init` — Database migration (runs once then exits)
-- `airflow-webserver` — UI at [http://localhost:8080](http://localhost:8080)
-- `airflow-scheduler` — Reads DAGs and triggers tasks
+Perintah ini akan menjalankan:
 
-**Wait ~2 minutes for all services to be healthy.**
+* `postgres` — PostgreSQL (port 5432)
+* `airflow-init` — Database migration (berjalan sekali kemudian berhenti)
+* `airflow-webserver` — UI pada http://localhost:8080
+* `airflow-scheduler` — Membaca DAG dan menjalankan task
+
+**Tunggu sekitar 2 menit hingga seluruh service berada dalam kondisi healthy.**
 
 ### Step 6 — Verify Services are Running
 
@@ -154,55 +136,65 @@ This will start:
 docker compose ps
 ```
 
-All services should show `healthy` or `running`.
+Seluruh service seharusnya menampilkan status `healthy` atau `running`.
 
 ### Step 7 — Access Airflow UI
 
-Open [http://localhost:8080](http://localhost:8080) in your browser.
+Buka:
 
+```text
+http://localhost:8080
 ```
+
+Gunakan akun berikut:
+
+```text
 Username: admin
 Password: admin
 ```
 
 ### Step 8 — Enable and Trigger the DAG
 
-1. In the Airflow UI, find `global_news_etl_pipeline`
-2. Toggle the switch to **enable** it
-3. Click the **▶ Play** button → **Trigger DAG** to run it immediately
-4. Click on the DAG name to watch task execution in real-time
+1. Pada Airflow UI, cari `global_news_etl_pipeline`
+2. Aktifkan DAG menggunakan toggle switch
+3. Klik tombol **▶ Play** → **Trigger DAG** untuk menjalankannya secara langsung
+4. Klik nama DAG untuk memantau eksekusi task secara real-time
 
 ---
 
 ## 📊 Pipeline Walkthrough
 
 ### Task 1: `extract_news`
-- Connects to NewsAPI's `/v2/everything` endpoint
-- Fetches up to 20 articles per topic (technology, AI, cryptocurrency)
-- Saves raw JSON to `data/raw/news_raw_YYYYMMDD_HHMMSS.json`
-- Passes file path to next task via **Airflow XCom**
+
+* Terhubung ke endpoint `/v2/everything` milik NewsAPI
+* Mengambil hingga 20 artikel untuk setiap topik (technology, AI, cryptocurrency)
+* Menyimpan raw JSON ke `data/raw/news_raw_YYYYMMDD_HHMMSS.json`
+* Mengirim file path ke task berikutnya melalui **Airflow XCom**
 
 ### Task 2: `transform_news`
-- Loads raw JSON from path received via XCom
-- Flattens nested `source.name` field
-- Drops articles with missing titles or URLs
-- Removes duplicate articles (by URL)
-- Converts `publishedAt` string → timezone-aware datetime
-- Saves cleaned data to `data/processed/news_processed_*.csv`
+
+* Memuat raw JSON dari path yang diterima melalui XCom
+* Melakukan flatten pada field bertingkat `source.name`
+* Menghapus artikel yang tidak memiliki title atau URL
+* Menghapus artikel duplikat berdasarkan URL
+* Mengubah string `publishedAt` menjadi timezone-aware datetime
+* Menyimpan hasil pembersihan data ke `data/processed/news_processed_*.csv`
 
 ### Task 3: `analyze_sentiment`
-- Loads processed CSV
-- Uses **VADER** (Valence Aware Dictionary and sEntiment Reasoner)
-- Analyzes combined title + description text
-- Assigns `sentiment_label`: `positive` / `neutral` / `negative`
-- Assigns `sentiment_score`: float between `-1.0` and `+1.0`
-- Saves updated CSV back to processed folder
+
+* Memuat processed CSV
+* Menggunakan **VADER (Valence Aware Dictionary and sEntiment Reasoner)**
+* Menganalisis gabungan teks title dan description
+* Memberikan `sentiment_label`: `positive` / `neutral` / `negative`
+* Memberikan `sentiment_score`: nilai float antara `-1.0` hingga `+1.0`
+* Menyimpan CSV yang telah diperbarui kembali ke folder processed
 
 ### Task 4: `load_to_postgres`
-- Connects to PostgreSQL via SQLAlchemy
-- Performs **upsert** using `INSERT ... ON CONFLICT (article_url) DO NOTHING`
-- This makes the pipeline **idempotent** — safe to re-run without duplicates
-- Logs final database statistics
+
+* Terhubung ke PostgreSQL melalui SQLAlchemy
+* Melakukan **upsert** menggunakan `INSERT ... ON CONFLICT (article_url) DO NOTHING`
+* Menjadikan pipeline bersifat **idempotent**, sehingga aman dijalankan berulang kali tanpa menghasilkan data duplikat
+* Menyimpan statistik akhir database
 
 ---
 
@@ -227,29 +219,29 @@ TABLE news_articles (
 
 ## 🔍 Exploring the Data
 
-Connect to PostgreSQL directly:
+Terhubung langsung ke PostgreSQL:
 
 ```bash
 docker exec -it news_etl_postgres psql -U airflow -d news_db
 ```
 
-Sample queries:
+Contoh query:
 
 ```sql
--- Articles with highest positive sentiment
+-- Artikel dengan sentimen positif tertinggi
 SELECT title, source_name, sentiment_score
 FROM news_articles
 WHERE sentiment_label = 'positive'
 ORDER BY sentiment_score DESC
 LIMIT 5;
 
--- Sentiment breakdown by topic
+-- Distribusi sentimen berdasarkan topik
 SELECT topic, sentiment_label, COUNT(*) as count
 FROM news_articles
 GROUP BY topic, sentiment_label
 ORDER BY topic;
 
--- Most active news sources
+-- Sumber berita paling aktif
 SELECT source_name, COUNT(*) as articles
 FROM news_articles
 GROUP BY source_name
@@ -257,7 +249,7 @@ ORDER BY articles DESC
 LIMIT 10;
 ```
 
-See [`sql/queries.sql`](sql/queries.sql) for the full query library.
+Lihat `sql/queries.sql` untuk kumpulan query lengkap.
 
 ---
 
@@ -267,23 +259,19 @@ See [`sql/queries.sql`](sql/queries.sql) for the full query library.
 
 <img src="photo/airflow_dag.png" width="800">
 
-*Task orchestration and dependency flow managed by Apache Airflow.*
+### Sentiment Records
 
-### PostgreSQL Sentiment Records
-
-<img src="photo/postgresql_records.png" width="800">
-
-*Stored news articles with sentiment scores and metadata.*
+<img src="photo/records.png" width="800">
 
 ---
 
 ## 🛑 Stopping the Project
 
 ```bash
-# Stop all containers (keeps data)
+# Menghentikan seluruh container (data tetap tersimpan)
 docker compose down
 
-# Stop and delete all data (full reset)
+# Menghentikan dan menghapus seluruh data (full reset)
 docker compose down -v
 ```
 
@@ -291,29 +279,29 @@ docker compose down -v
 
 ## 🧠 Key Concepts Demonstrated
 
-| Concept | Implementation |
-|---------|---------------|
-| **ETL Pattern** | Extract → Transform → Load as separate, modular steps |
-| **Orchestration** | Apache Airflow DAG with scheduled hourly runs |
-| **XCom** | Task-to-task data passing via Airflow's XCom mechanism |
-| **Idempotency** | `ON CONFLICT DO NOTHING` prevents duplicate inserts |
-| **Data Lake** | Raw JSON always stored before transformation |
-| **Schema Enforcement** | Explicit column selection and type conversion |
-| **NLP Feature Engineering** | Adding sentiment columns to structured data |
-| **Containerization** | Full stack in Docker Compose for reproducibility |
-| **Environment Variables** | Secrets in `.env`, never hardcoded |
+| Concept                     | Implementation                                                       |
+| --------------------------- | -------------------------------------------------------------------- |
+| **ETL Pattern**             | Extract → Transform → Load sebagai langkah yang terpisah dan modular |
+| **Orchestration**           | Apache Airflow DAG dengan scheduled hourly runs                      |
+| **XCom**                    | Pertukaran data antar task melalui mekanisme Airflow XCom            |
+| **Idempotency**             | `ON CONFLICT DO NOTHING` mencegah duplicate inserts                  |
+| **Data Lake**               | Raw JSON selalu disimpan sebelum proses transformasi                 |
+| **Schema Enforcement**      | Pemilihan kolom dan konversi tipe data secara eksplisit              |
+| **NLP Feature Engineering** | Menambahkan kolom sentimen ke structured data                        |
+| **Containerization**        | Full stack dijalankan melalui Docker Compose untuk reproducibility   |
+| **Environment Variables**   | Secret disimpan di `.env` dan tidak di-hardcode                      |
 
 ---
 
 ## 🔮 Potential Improvements
 
-- [ ] Add **dbt** for data transformations and tests
-- [ ] Add **Great Expectations** for data quality validation
-- [ ] Export metrics to **Grafana** dashboard
-- [ ] Add **Slack notifications** on pipeline failure
-- [ ] Store processed data in **S3/GCS** as Data Lake
-- [ ] Add **CI/CD** with GitHub Actions for DAG validation
-- [ ] Implement **incremental loading** with watermark timestamps
+* [ ] Menambahkan **dbt** untuk data transformations dan testing
+* [ ] Menambahkan **Great Expectations** untuk data quality validation
+* [ ] Mengekspor metrics ke dashboard **Grafana**
+* [ ] Menambahkan **Slack notifications** ketika pipeline gagal
+* [ ] Menyimpan processed data ke **S3/GCS** sebagai Data Lake
+* [ ] Menambahkan **CI/CD** menggunakan GitHub Actions untuk validasi DAG
+* [ ] Mengimplementasikan **incremental loading** menggunakan watermark timestamps
 
 ---
 
