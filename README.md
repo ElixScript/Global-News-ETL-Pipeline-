@@ -263,9 +263,17 @@ See [`sql/queries.sql`](sql/queries.sql) for the full query library.
 
 ## 📸 Screenshots
 
-| Airflow DAG Graph | Database Records |
-|:-:|:-:|
-| *DAG graph view showing task dependencies* | *PostgreSQL table with sentiment scores* |
+### Airflow DAG
+
+<img src="photo/airflow_dag.png" width="800">
+
+*Task orchestration and dependency flow managed by Apache Airflow.*
+
+### PostgreSQL Sentiment Records
+
+<img src="photo/postgresql_records.png" width="800">
+
+*Stored news articles with sentiment scores and metadata.*
 
 ---
 
