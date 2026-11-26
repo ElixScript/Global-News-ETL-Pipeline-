@@ -17,7 +17,7 @@ Project ini mendemonstrasikan konsep-konsep utama dalam Data Engineering, termas
 
 ## 🏗️ Architecture
 
-<img src="photo/architecture.png" width="800">
+<img src="photo/architecture.jpg" width="800">
 
 ---
 
@@ -293,22 +293,7 @@ docker compose down -v
 
 ---
 
-## 🔮 Potential Improvements
-
-* [ ] Menambahkan **dbt** untuk data transformations dan testing
-* [ ] Menambahkan **Great Expectations** untuk data quality validation
-* [ ] Mengekspor metrics ke dashboard **Grafana**
-* [ ] Menambahkan **Slack notifications** ketika pipeline gagal
-* [ ] Menyimpan processed data ke **S3/GCS** sebagai Data Lake
-* [ ] Menambahkan **CI/CD** menggunakan GitHub Actions untuk validasi DAG
-* [ ] Mengimplementasikan **incremental loading** menggunakan watermark timestamps
-
----
 
 ## 👤 Author
 
 **Bagus Cipta Pratama**
-
----
-
-*Built as a portfolio project to demonstrate Data Engineering fundamentals.*
