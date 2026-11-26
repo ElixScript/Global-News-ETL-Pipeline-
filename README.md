@@ -1,8 +1,8 @@
-# 🌐 Global News ETL Pipeline
+# Global News ETL Pipeline
 
 ---
 
-## 📋 Overview
+## Overview
 
 Sebuah **ETL (Extract, Transform, Load) pipeline** otomatis yang dibangun menggunakan Apache Airflow untuk:
 
@@ -15,13 +15,13 @@ Project ini mendemonstrasikan konsep-konsep utama dalam Data Engineering, termas
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 <img src="photo/architecture.jpg" width="800">
 
 ---
 
-## 🗂️ Project Structure
+## Project Structure
 
 ```text
 global-news-etl-pipeline/
@@ -55,7 +55,7 @@ global-news-etl-pipeline/
 
 ---
 
-## ⚙️ Tech Stack
+## Tech Stack
 
 | Component        | Technology            | Purpose                                         |
 | ---------------- | --------------------- | ----------------------------------------------- |
@@ -70,7 +70,7 @@ global-news-etl-pipeline/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -157,12 +157,12 @@ Password: admin
 
 1. Pada Airflow UI, cari `global_news_etl_pipeline`
 2. Aktifkan DAG menggunakan toggle switch
-3. Klik tombol **▶ Play** → **Trigger DAG** untuk menjalankannya secara langsung
+3. Klik tombol **Play** → **Trigger DAG** untuk menjalankannya secara langsung
 4. Klik nama DAG untuk memantau eksekusi task secara real-time
 
 ---
 
-## 📊 Pipeline Walkthrough
+## Pipeline Walkthrough
 
 ### Task 1: `extract_news`
 
@@ -198,7 +198,7 @@ Password: admin
 
 ---
 
-## 🗃️ Database Schema
+## Database Schema
 
 ```sql
 TABLE news_articles (
@@ -217,7 +217,7 @@ TABLE news_articles (
 
 ---
 
-## 🔍 Exploring the Data
+## Exploring the Data
 
 Terhubung langsung ke PostgreSQL:
 
@@ -253,7 +253,7 @@ Lihat `sql/queries.sql` untuk kumpulan query lengkap.
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
 ### Airflow DAG
 
@@ -265,7 +265,7 @@ Lihat `sql/queries.sql` untuk kumpulan query lengkap.
 
 ---
 
-## 🛑 Stopping the Project
+## Stopping the Project
 
 ```bash
 # Menghentikan seluruh container (data tetap tersimpan)
@@ -277,7 +277,7 @@ docker compose down -v
 
 ---
 
-## 🧠 Key Concepts Demonstrated
+## Key Concepts Demonstrated
 
 | Concept                     | Implementation                                                       |
 | --------------------------- | -------------------------------------------------------------------- |
@@ -294,6 +294,6 @@ docker compose down -v
 ---
 
 
-## 👤 Author
+## Author
 
 **Bagus Cipta Pratama**
