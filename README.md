@@ -1,27 +1,21 @@
 # Global News ETL Pipeline
 
----
-
 ## Overview
 
 **Global News ETL Pipeline** adalah data pipeline otomatis berbasis Apache Airflow yang dirancang untuk memantau dan menganalisis tren sentimen berita global secara berkala setiap satu jam. Pipeline ini mengubah data berita mentah yang tidak terstruktur dari API menjadi dataset analitik yang bersih, bebas duplikat, dan siap di-query di PostgreSQL.
 
 Secara ringkas, pipeline ini menjalankan empat tahap utama:
 
-1. **Extract** — Mengambil artikel berita terbaru dari NewsAPI dengan topik *technology*, *artificial intelligence*, dan *cryptocurrency*
-2. **Transform** — Membersihkan data mentah melalui flattening JSON, deduplication, penanganan nilai kosong, dan standarisasi timezone UTC
-3. **Analyze** — Menganalisis sentimen setiap artikel menggunakan VADER NLP untuk menghasilkan skor dan label sentimen
-4. **Load** — Memuat data terstruktur ke PostgreSQL secara idempotent dan terjadwal otomatis setiap jam
+1. **Extract:** Mengambil artikel berita terbaru dari NewsAPI dengan topik *technology*, *artificial intelligence*, dan *cryptocurrency*
+2. **Transform:** Membersihkan data mentah melalui flattening JSON, deduplication, penanganan nilai kosong, dan standarisasi timezone UTC
+3. **Analyze:** Menganalisis sentimen setiap artikel menggunakan VADER NLP untuk menghasilkan skor dan label sentimen
+4. **Load:** Memuat data terstruktur ke PostgreSQL secara idempotent dan terjadwal otomatis setiap jam
 
 Project ini mendemonstrasikan konsep inti Data Engineering, mulai dari pipeline orchestration, data lake raw storage, schema enforcement, hingga containerization yang mendekati standar production.
-
----
 
 ## Architecture
 
 <img src="photo/architecture.jpg" width="800">
-
----
 
 ## Tech Stack
 
@@ -35,8 +29,6 @@ Project ini mendemonstrasikan konsep inti Data Engineering, mulai dari pipeline 
 | DB Connector     | SQLAlchemy + psycopg2 | Interface antara Python dan PostgreSQL          |
 | Containerization | Docker Compose        | Menjalankan seluruh service dengan satu command |
 | Data Source      | NewsAPI               | API penyedia artikel berita                     |
-
----
 
 ## Pipeline Walkthrough
 
@@ -76,8 +68,6 @@ DAG `global_news_etl_pipeline` berjalan otomatis setiap satu jam (`0 * * * *`) d
 * Melakukan insert idempotent menggunakan `INSERT ... ON CONFLICT (article_url) DO NOTHING` sehingga aman dijalankan berulang kali tanpa menghasilkan duplikat
 * Mencatat ringkasan statistik tabel di log setelah proses load selesai
 
----
-
 ## Screenshots
 
 ### Airflow DAG
@@ -87,8 +77,6 @@ DAG `global_news_etl_pipeline` berjalan otomatis setiap satu jam (`0 * * * *`) d
 ### Sentiment Records
 
 <img src="photo/records.png" width="800">
-
----
 
 ## Database Schema
 
@@ -110,8 +98,6 @@ TABLE news_articles (
 ```
 
 Skema lengkap (termasuk index dan tabel `etl_run_logs`) tersedia di `sql/create_tables.sql`.
-
----
 
 ## Exploring the Data
 
@@ -147,8 +133,6 @@ LIMIT 10;
 
 Lihat `sql/queries.sql` untuk kumpulan query eksplorasi yang lebih lengkap.
 
----
-
 ## Key Concepts Demonstrated
 
 | Concept                     | Implementation                                                       |
@@ -162,8 +146,6 @@ Lihat `sql/queries.sql` untuk kumpulan query eksplorasi yang lebih lengkap.
 | **NLP Feature Engineering** | Menambahkan `sentiment_label` dan `sentiment_score` ke data berita   |
 | **Containerization**        | Full stack dijalankan melalui Docker Compose untuk reproducibility   |
 | **Environment Variables**   | Konfigurasi dan credential disimpan di `.env`, tidak di-hardcode     |
-
----
 
 ## Project Structure
 
@@ -199,8 +181,6 @@ global-news-etl-pipeline/
 └── README.md
 ```
 
----
-
 ## Getting Started
 
 ### Prerequisites
@@ -209,14 +189,14 @@ global-news-etl-pipeline/
 * Memiliki NewsAPI Key (free tier dapat digunakan di newsapi.org)
 * Minimal tersedia RAM 4GB untuk Docker
 
-### Step 1 — Clone the Repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/<your-username>/global-news-etl-pipeline.git
 cd global-news-etl-pipeline
 ```
 
-### Step 2 — Configure Environment Variables
+### Step 2: Configure Environment Variables
 
 ```bash
 # Salin file environment contoh
@@ -229,7 +209,7 @@ Edit file `.env` dan isi NewsAPI key Anda:
 NEWS_API_KEY=your_actual_api_key_here
 ```
 
-### Step 3 — Set Airflow UID (Linux/macOS only)
+### Step 3: Set Airflow UID (Linux/macOS only)
 
 ```bash
 echo "AIRFLOW_UID=$(id -u)" >> .env
@@ -237,13 +217,13 @@ echo "AIRFLOW_UID=$(id -u)" >> .env
 
 > **Windows users**: Lewati langkah ini karena nilai default `50000` sudah dapat digunakan.
 
-### Step 4 — Create Required Directories
+### Step 4: Create Required Directories
 
 ```bash
 mkdir -p data/raw data/processed logs
 ```
 
-### Step 5 — Start All Services
+### Step 5: Start All Services
 
 ```bash
 docker compose up -d
@@ -251,14 +231,14 @@ docker compose up -d
 
 Perintah ini akan menjalankan:
 
-* `postgres` — PostgreSQL (port 5432)
-* `airflow-init` — Database migration (berjalan sekali kemudian berhenti)
-* `airflow-webserver` — UI pada http://localhost:8080
-* `airflow-scheduler` — Membaca DAG dan menjalankan task
+* `postgres`: PostgreSQL (port 5432)
+* `airflow-init`: Database migration (berjalan sekali kemudian berhenti)
+* `airflow-webserver`: UI pada http://localhost:8080
+* `airflow-scheduler`: Membaca DAG dan menjalankan task
 
 **Tunggu sekitar 2 menit hingga seluruh service berada dalam kondisi healthy.**
 
-### Step 6 — Verify Services are Running
+### Step 6: Verify Services are Running
 
 ```bash
 docker compose ps
@@ -266,7 +246,7 @@ docker compose ps
 
 Seluruh service seharusnya menampilkan status `healthy` atau `running`.
 
-### Step 7 — Access Airflow UI
+### Step 7: Access Airflow UI
 
 Buka `http://localhost:8080` dan login dengan akun default:
 
@@ -275,14 +255,12 @@ Username: admin
 Password: admin
 ```
 
-### Step 8 — Enable and Trigger the DAG
+### Step 8: Enable and Trigger the DAG
 
 1. Pada Airflow UI, cari `global_news_etl_pipeline`
 2. Aktifkan DAG menggunakan toggle switch
 3. Klik tombol **Play** -> **Trigger DAG** untuk menjalankannya secara langsung
 4. Klik nama DAG untuk memantau eksekusi task secara real-time
-
----
 
 ## Stopping the Project
 
@@ -293,8 +271,6 @@ docker compose down
 # Menghentikan dan menghapus seluruh data (full reset)
 docker compose down -v
 ```
-
----
 
 ## Author
 
